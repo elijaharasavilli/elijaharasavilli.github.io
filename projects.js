@@ -35,6 +35,7 @@ export const projects = [
   {
     name: "Pointsman", img: "img/pointsman.webp",
     line: "When one AI model goes down, it moves the call to a healthy one before the user notices.",
+    button: "Try the demo", link: "https://pointsman.onrender.com",
     code: "https://github.com/elijaharasavilli/pointsman",
   },
   {
