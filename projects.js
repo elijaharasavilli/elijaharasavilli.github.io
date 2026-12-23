@@ -8,7 +8,8 @@
    big: true  -> it gets its own coloured room. Keep 3 or 4 big ones.
    no big     -> it hangs in the "more projects" hall.
    wall, ink  -> room colour, and the colour of the letters and text on it.
-   door       -> how its screen opens: "swing", "bars" or "crash".            */
+   door       -> how its screen opens: "swing", "bars" or "crash".
+   video      -> the link of the video in its GitHub README. It adds a "Watch" button. */
 
 export const projects = [
   {
@@ -24,6 +25,7 @@ export const projects = [
     line: "Ask a question about India in plain words. The AI writes the SQL and shows where every number came from.",
     button: "Ask something", link: "https://ask-indias-data.onrender.com",
     code: "https://github.com/elijaharasavilli/Ask-Indias-Data",
+    video: "https://github.com/user-attachments/assets/096434e6-e886-401c-9031-4665e12a51fd",
   },
   {
     name: "ChaosLLM", big: true, img: "img/chaosllm.webp",
@@ -31,22 +33,26 @@ export const projects = [
     line: "Car makers crash cars before selling them. This does the same to AI apps, then shows the line that broke.",
     button: "See a crash", link: "https://elijaharasavilli.github.io/chaosllm/",
     code: "https://github.com/elijaharasavilli/chaosllm",
+    video: "https://github.com/user-attachments/assets/5721310c-e6a3-4df9-90f1-e7bb9f70e986",
   },
   {
     name: "Pointsman", img: "img/pointsman.webp",
     line: "When one AI model goes down, it moves the call to a healthy one before the user notices.",
     button: "Try the demo", link: "https://pointsman.onrender.com",
     code: "https://github.com/elijaharasavilli/pointsman",
+    video: "https://github.com/user-attachments/assets/ad37f74a-2ae7-448b-81d3-f77236708bcd",
   },
   {
     name: "RepoRound", img: "img/reporound.webp",
     line: "It reads your code like a senior engineer, marks it in red pen, then interviews you about it.",
     code: "https://github.com/elijaharasavilli/reporound",
+    video: "https://github.com/user-attachments/assets/7bc5c104-d3b5-4103-8f01-89a9898f2d17",
   },
   {
     name: "AutoReel AI", img: "img/autoreel.webp",
     line: "One long video goes in. A whole series of Reels comes out, with subtitles, and posts itself on time.",
     code: "https://github.com/elijaharasavilli/autoreel-ai",
+    video: "https://github.com/user-attachments/assets/eddad228-fdc9-4c83-9442-5beeba317cd4",
   },
   {
     name: "CampusBot", img: "img/campusbot.webp",
@@ -71,7 +77,7 @@ export const me = {
   first: "ELIJAH", split: 3, photo: "color", // "bw" = black and white, "color" = colour
   full: "Elijah Arasavilli",
   hello: "I build AI apps, break them on purpose, and ship them.",
-  study: "Third year B.Tech in Computer Science Engineering (CSE) at Jeppiaar University in Chennai. CGPA 9.43 out of 10.",
+  study: "Third year B.Tech in Computer Science Engineering (CSE) at Jeppiaar University in Chennai. CGPA 9.38 out of 10.",
   ask: "I'm looking for an AI engineer internship for 2027.",
   email: "elijaharasavilli@gmail.com",
   resume: { pdf: "Elijah-Arasavilli-Resume.pdf", img: "img/resume.webp" }, // change both files when your resume changes

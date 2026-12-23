@@ -4,7 +4,7 @@ import { projects, years, me } from "../projects.js";
 const $ = id => document.getElementById(id), root = document.documentElement;
 const E = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const out = (href, text, cls = "") => `<a href="${E(href)}" ${cls ? `class="${cls}"` : ""} ${/^http/.test(href) ? 'target="_blank" rel="noopener"' : ""}>${E(text)}</a>`;
-const links = p => p.link || p.code ? `<div class="row">${p.link ? out(p.link, p.button || "Open it", "btn") : ""}${p.code ? out(p.code, "See the code") : ""}</div>` : "";
+const links = p => p.link || p.code ? `<div class="row">${p.link ? out(p.link, p.button || "Open it", "btn") : ""}${p.video ? `<button class="see" data-video="${projects.indexOf(p)}" aria-label="Watch the ${E(p.name)} video">Watch</button>` : ""}${p.code ? out(p.code, p.video ? "Code" : "See the code") : ""}</div>` : "";
 const contact = `<div class="row">${out("mailto:" + me.email, me.email, "btn")}<span class="row">${me.links.map(l => out(l[1], l[0])).join("")}${me.resume ? `<button class="see" data-resume>Resume</button>` : ""}</span></div>`;
 const from = `${me.study}`, first = +years[0].year, now = years.filter(y => +y.year <= new Date().getFullYear()).length;
 const words = ["", "One year", "Two years", "Three years", "Four years", "Five years", "Six years", "Seven years", "Eight years", "Nine years", "Ten years"], about = `${words[now] || now + " years"} of building`;
@@ -29,6 +29,15 @@ $("plain").innerHTML = `<div class="over" id="q-top"><picture><source media="(ma
 function show(src, alt, pdf) {
   const d = $("cert"), i = d.querySelector("img"), a = d.querySelector("a"); i.src = src; i.alt = alt; a.hidden = !pdf; if (pdf) a.href = pdf; d.classList.toggle("page", !!pdf); d.showModal(); d.scrollTop = 0;
 }
+/* video window: the film rests while a video plays */
+const box = $("watch"), clip = box.querySelector("video"), sorry = box.querySelector("p");
+function watch(p) {
+  const a = box.querySelector("a"); a.href = p.code || p.video; clip.hidden = false; sorry.hidden = true; clip.setAttribute("aria-label", `${p.name} video`); clip.src = p.video;
+  if (!document.body.classList.contains("plain")) film?.play(false); box.showModal(); clip.play().catch(() => {});
+}
+clip.addEventListener("error", () => { if (clip.getAttribute("src")) { clip.hidden = true; sorry.hidden = false; } });
+box.addEventListener("close", () => { clip.pause(); clip.removeAttribute("src"); clip.load(); if (!document.body.classList.contains("plain")) film?.play(true); });
+box.addEventListener("click", e => { if (e.target === box || e.target.closest("button")) box.close(); });
 let film = null, starting = null, dead = false;
 const caps = Object.fromEntries([...document.querySelectorAll(".cap")].map(e => [e.id.slice(2), e]));
 function start() {
@@ -43,6 +52,7 @@ $("view").onclick = () => plain(!document.body.classList.contains("plain"));
 addEventListener("film-lost", () => { dead = true; plain(true); $("view").hidden = true; });
 document.addEventListener("click", e => {
   if (e.target.closest("[data-resume]")) { show(me.resume.img, `Resume of ${me.full}`, me.resume.pdf); return; }
+  const w = e.target.closest("[data-video]"); if (w) { watch(projects[w.dataset.video]); return; }
   const c = e.target.closest("[data-cert]"); if (c) { const y = years[c.dataset.cert]; show(y.img, y.alt); return; }
   if (e.target.closest("#cert") && !e.target.closest("a")) { $("cert").close(); return; }
   const b = e.target.closest("[data-go]"); if (!b) return; const id = b.dataset.go;

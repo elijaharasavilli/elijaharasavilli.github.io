@@ -49,6 +49,7 @@ nav button{min-height:44px;padding:0}nav div{display:flex;gap:clamp(18px,2.4vw,3
 .mid{bottom:auto;top:50vh;translate:0 -50%}.low{top:69vh}.cert{top:77vh}
 .see{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:0}
 #cert{margin:auto;padding:0;border:0;background:none;max-width:none;max-height:none}#cert img{display:block;max-width:94vw;max-height:84svh;border-radius:8px}#cert div{display:flex;justify-content:center;gap:10px;position:sticky;bottom:0;padding:12px 0}#cert a[hidden]{display:none}#cert.page{max-height:92svh;overflow:auto}#cert.page img{max-height:none;width:min(94vw,900px)}#cert a,#cert button{display:inline-flex;align-items:center;text-decoration:none;min-height:44px;padding:0 24px;border-radius:99px;background:var(--ink);color:var(--dark);font-weight:600}#cert::backdrop{background:#0a0303e6}
+#watch{margin:auto;padding:0;border:0;background:none;color:var(--ink);max-width:none;max-height:none;width:min(94vw,1180px,142svh)}#watch video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#000}#watch p{font-size:20px;padding:12vh 0 4vh;text-align:center}#watch [hidden]{display:none}#watch div{display:flex;justify-content:center;align-items:center;gap:22px;padding:14px 0}#watch button{min-height:44px;padding:0 24px;border-radius:99px;background:var(--ink);color:var(--dark);font-weight:600}#watch a{color:inherit;font-weight:600;text-underline-offset:4px;padding:12px 0}#watch::backdrop{background:#0a0303e6}
 .thumb{display:block;padding:0;margin-top:16px}.thumb img{display:block;height:190px;width:auto;min-width:130px;max-width:100%;border-radius:8px}
 #c-top{right:var(--pad);width:auto;display:flex;justify-content:space-between;align-items:end}#c-top p{font-size:21px;max-width:16em}
 #c-work{inset:clamp(60px,8vh,84px) 0 auto;width:auto;text-align:center}#c-work h2{font-size:clamp(38px,5.2vw,84px);white-space:nowrap}
@@ -86,6 +87,7 @@ nav button{min-height:44px;padding:0}nav div{display:flex;gap:clamp(18px,2.4vw,3
 <div id="plain"></div>
 </main>
 <dialog id="cert" aria-label="Certificate"><img alt=""><div><a target="_blank" rel="noopener" hidden>Open the PDF</a><button>Close</button></div></dialog>
+<dialog id="watch" aria-label="Project video"><video controls playsinline preload="metadata"></video><p hidden>The video can't play here. You can watch it on GitHub.</p><div><button autofocus>Close</button><a target="_blank" rel="noopener">See it on GitHub</a></div></dialog>
 <noscript>Elijah Arasavilli builds AI apps. Email: elijaharasavilli@gmail.com. Code: github.com/elijaharasavilli</noscript>
 <script type="module" src="js/page.js"></script>
 </body>
