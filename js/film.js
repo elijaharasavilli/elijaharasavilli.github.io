@@ -2,7 +2,7 @@
    You never need to change this file to add a project. Change projects.js. */
 import * as THREE from "three";
 import { Reflector } from "./reflector.js";
-import { projects, years, me } from "../projects.js";
+import { projects, story, years, me } from "../projects.js";
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ss = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
@@ -259,8 +259,34 @@ export async function startFilm({ canvas, caps, track, onInk, onReady }) {
     });
     if (small.length) smoke(dark2, 20, 4, 0, 1.8, z - 12, .6);
 
+    /* 4b. ONE STORY. The projects that belong together hang on one glowing wire. */
+    let zy = small.length ? zs + step - 3 : z; const chain = (story?.names || []).map(n => projects.findIndex(p => p.name === n)).filter(i => i >= 0);
+    if (chain.length > 1) {
+      const DC = P ? 8.6 : 8.2, n = chain.length, zq = zy - DC - 1.4, tC = t, cg = new THREE.Group(); world.add(cg);
+      const cw = P ? Wv(DC) * .4 : Wv(DC) * .92 / n - .3, ch = cw * .625, spot2 = i => P ? [(i % 2 ? 1 : -1) * Wv(DC) * .23, i < 2 ? 3.35 : 1.75] : [(i - (n - 1) / 2) * (cw + .3), 1.62 + (i % 2 ? -.2 : .2)];
+      const cards = chain.map((j, i) => {
+        const [x, y] = spot2(i), g = new THREE.Group(); g.position.set(x, y, zq); cg.add(g); const s = slab(T["p" + j], cw, ch, .1, "#3a120a", 1); g.add(s);
+        const tag = word(story.does?.[i] || projects[j].name, Math.min(cw * .78, (story.does?.[i] || projects[j].name).length * (P ? .13 : .17)), P ? .2 : .26, .05, 2.2), m = letterMat(["#ffb877", "#ff8a45", "#ff6a30", "#ff5a24"], tag.w, tag.h, { flat: .9, lit: 1.1 });
+        tag.geos.forEach(q => add(g, q, m, -cw / 2, -tag.h - .14, 0)); return g;
+      });
+      // one glowing wire above them, and a thin thread down to every screen
+      const wy = P ? 5.35 : 4.1, span = Wv(DC) * .75, pts = [-1, -.62, -.2, .22, .6, 1].map((x, i) => new THREE.Vector3(x * span, wy + [.5, -.06, .05, -.05, .05, .5][i], zq)), curve = new THREE.CatmullRomCurve3(pts), cg2 = new THREE.Group(); cg.add(cg2);
+      const at = x => { let u = 0; while (u < 1 && curve.getPoint(u).x < x) u += .004; return curve.getPoint(Math.min(1, u)).y; };
+      const wire = add(cg2, new THREE.TubeGeometry(curve, 160, P ? .018 : .02, 8), mat(`uniform float a;void main(){float s=fract(v.x*2.-time*.2);float k=smoothstep(0.,.02,s)*exp(-s*11.);gl_FragColor=vec4(fog(mix(vec3(.62,.2,.08),vec3(1.,.95,.8),k)*(.7+k)*a,w),1.);}`, { a: { value: 1 } }));
+      cards.forEach((g, i) => { const [x, y] = spot2(i), top = at(x), len = top - y - ch; for (const q of [-1, 1]) add(g, new THREE.BoxGeometry(.011, len, .011), mat(`uniform float a;void main(){gl_FragColor=vec4(fog(vec3(.62,.24,.11),w),1.);}`, { a: { value: 1 } }), q * cw * .34, ch + len / 2, -.12); });
+      const halo2 = add(cg, new THREE.PlaneGeometry(26, 14), glowMat(`vec2 p=(v-.5)*vec2(26.,14.);gl_FragColor=vec4(vec3(1.,.27,.09)*exp(-length(p*vec2(.45,1.))*.9)*.5*a,1.);`), 0, 2.5, zq - 1);
+      const b0 = tC + 1.0; key(tC + .5, zq + DC + 1.4, 0, 1.9, 0, 0, P ? .09 : .07, .012); key(b0, zq + DC, 0, P ? 2.1 : 1.95, 0, 0, P ? .1 : .05, .008); key(b0 + .7, zq + DC - .45, 0, P ? 2.1 : 1.95, 0, 0, P ? .1 : .05, .008); key(b0 + 1.25, zq + 1.4, 0, 1.75, 0, 0, P ? .1 : 0, .02);
+      beats.push({ id: "story", a: b0 - .4, b: b0 + .85 });
+      acts.push(p => {
+        cg.visible = p > tC - .5 && p < b0 + 1.7; if (!cg.visible) return 0; const o = ss(b0 + .78, b0 + 1.25, p); let k = 0;
+        cards.forEach((g, i) => { const [x, y] = spot2(i), q = clamp((p - (tC - .1) - i * .13) / .3); g.position.set(x + Math.sign(x || 1) * o * Wv(DC) * .7, y + (1 - q * q) * 5, zq); g.rotation.y = -Math.sign(x || 1) * o * .9; g.rotation.z = Math.sin(G.time.value * .7 + i * 1.7) * .012; const h = p - (tC + .2) - i * .13; if (h > 0 && h < .3) k = Math.max(k, Math.exp(-h * 30) * .012); });
+        const lit = ss(tC + .1, b0 - .1, p) * (1 - ss(b0 + .95, b0 + 1.25, p)); wire.material.uniforms.a.value = lit; wire.visible = lit > .01; halo2.material.uniforms.a.value = lit; return k;
+      });
+      t = b0 + 1.25; zy = zq - 1.2;
+    }
+
     /* 5. THE YEARS. Giant numbers land, and the light grows. */
-    const zy = small.length ? zs + step - 3 : z, DY = P ? 7 : 7.4, yG = new THREE.Group(); world.add(yG); let zc = zy - DY - 4.5;
+    const DY = P ? 7 : 7.4, yG = new THREE.Group(); world.add(yG); let zc = zy - DY - 4.5;
     const tY = t; key(t + .75, zc + DY + 3.6, 0, 1.75, 0, 0, P ? .1 : 0, .03); beats.push({ id: "about", a: t + .3, b: t + 1.12 }); key(t + 1.05, zc + DY + 3.2, 0, 1.75, 0, 0, P ? .1 : 0, .03); t += 1.05;
     const yw = P ? Wv(DY) * .88 : Math.min(Wv(DY) * .5, 6.2), yh = P ? 1.42 : 3.0, last = years.length - 1;
     years.forEach((y, n) => {

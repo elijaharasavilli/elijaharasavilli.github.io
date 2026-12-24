@@ -9,7 +9,8 @@
    no big     -> it hangs in the "more projects" hall.
    wall, ink  -> room colour, and the colour of the letters and text on it.
    door       -> how its screen opens: "swing", "bars" or "crash".
-   video      -> the link of the video in its GitHub README. It adds a "Watch" button. */
+   video      -> the link of the video in its GitHub README. It adds a "Watch" button.
+   broke      -> a true story about something that went wrong. It adds a "What broke" button. */
 
 export const projects = [
   {
@@ -17,6 +18,7 @@ export const projects = [
     wall: "#ffb75e", ink: "#1d1206", door: "bars",
     line: "A real AI runs two 3D cities. Break its answers and one goes dark, the guarded one stays lit. Then protect it yourself.",
     button: "Black out a city", link: "https://elijaharasavilli.github.io/blackout/",
+    broke: "My first recording ran on real AI, and one answer was missing. The AI was fine. My own time limit was too short, so I had cut it off. I fixed the limit and recorded everything again.",
     code: "https://github.com/elijaharasavilli/blackout",
     video: "https://github.com/user-attachments/assets/2f87fa15-3fbe-4102-b4f8-6718845731b5",
   },
@@ -24,7 +26,8 @@ export const projects = [
     name: "PathFinder", big: true, img: "img/pathfinder.webp",
     wall: "#ff5a5f", ink: "#22060a", door: "swing",
     line: "A student picks a career. The app gives one small plan a day, video lessons in four languages and an AI interview.",
-    button: "Open the app", link: "https://pathfinderstudents.vercel.app",
+    button: "Try it, no account", link: "https://pathfinderstudents.vercel.app",
+    broke: "Sometimes the AI scored an interview and sent back text the app couldn't read, so the student got nothing. Now it reads each answer again on its own, and a score always comes.",
     code: "https://github.com/elijaharasavilli/pathfinder-students",
   },
   {
@@ -32,6 +35,7 @@ export const projects = [
     wall: "#c6f432", ink: "#10140a", door: "swing",
     line: "Ask a question about India in plain words. The AI writes the SQL and shows where every number came from.",
     button: "Ask something", link: "https://ask-indias-data.onrender.com",
+    broke: "One visitor waited 51 seconds, because a busy model said nothing at all and the app kept waiting. Now a second model is asked after 12 seconds and the first good answer wins.",
     code: "https://github.com/elijaharasavilli/Ask-Indias-Data",
     video: "https://github.com/user-attachments/assets/096434e6-e886-401c-9031-4665e12a51fd",
   },
@@ -40,6 +44,7 @@ export const projects = [
     wall: "#1b3344", ink: "#f3f5f4", title: "#ff4b38", door: "crash",
     line: "Car makers crash cars before selling them. This does the same to AI apps, then shows the line that broke.",
     button: "See a crash", link: "https://elijaharasavilli.github.io/chaosllm/",
+    broke: "My own test of AI models was unfair in one case. The question left out a detail the models needed, so both failed it. I threw those results away and wrote the test again.",
     code: "https://github.com/elijaharasavilli/chaosllm",
     video: "https://github.com/user-attachments/assets/5721310c-e6a3-4df9-90f1-e7bb9f70e986",
   },
@@ -47,27 +52,40 @@ export const projects = [
     name: "Pointsman", img: "img/pointsman.webp",
     line: "When one AI model goes down, it moves the call to a healthy one before the user notices.",
     button: "Try the demo", link: "https://pointsman.onrender.com",
+    broke: "A model can answer fast, politely and wrong. Switching models doesn't help if nobody notices. So the app can now send a rule, like \"never less power than the city needs\", and a bad answer is asked again.",
     code: "https://github.com/elijaharasavilli/pointsman",
     video: "https://github.com/user-attachments/assets/ad37f74a-2ae7-448b-81d3-f77236708bcd",
   },
   {
     name: "RepoRound", img: "img/reporound.webp",
     line: "It reads your code like a senior engineer, marks it in red pen, then interviews you about it.",
+    broke: "I nearly put it online with one shared list. Every visitor could have opened everybody's interviews and resumes. Now an interview opens only in the browser that gave it.",
     code: "https://github.com/elijaharasavilli/reporound",
     video: "https://github.com/user-attachments/assets/7bc5c104-d3b5-4103-8f01-89a9898f2d17",
   },
   {
     name: "AutoReel AI", img: "img/autoreel.webp",
     line: "One long video goes in. A whole series of Reels comes out, with subtitles, and posts itself on time.",
+    broke: "One night two series stopped. The server had asked for a new link one moment too early, remembered \"no such address\", and never looked again. Now it waits for the link and checks it the way Instagram does.",
+    button: "See the cuts", link: "https://elijaharasavilli.github.io/autoreel-ai/",
     code: "https://github.com/elijaharasavilli/autoreel-ai",
     video: "https://github.com/user-attachments/assets/eddad228-fdc9-4c83-9442-5beeba317cd4",
   },
   {
     name: "CampusBot", img: "img/campusbot.webp",
     line: "Students type two letters in Telegram and get the question bank, their exam seat or today's classes.",
+    broke: "The bot asked if the college was closed. I typed \"Yes\", and it sent me a PDF, because it searched for the word. Now an answer to its question counts as an answer.",
     code: "https://github.com/elijaharasavilli/campusbot",
   },
 ];
+
+/* The four that belong together. They hang on one wire, in this order. Take the whole block away and the scene is gone. */
+export const story = {
+  title: "Four of them are one story",
+  text: "ChaosLLM breaks an AI app. Pointsman keeps it alive. Blackout lets you watch both in a city. And Ask India's Data, a live site, sends every AI call through Pointsman.",
+  names: ["ChaosLLM", "Pointsman", "Blackout", "Ask India's Data"],
+  does: ["breaks", "protects", "shows", "runs on it"],
+};
 
 /* Add a new year at the end when it comes.
    img is optional: a certificate or a photo from that year. It hangs beside the number. */

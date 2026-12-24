@@ -51,14 +51,17 @@ nav button{min-height:44px;padding:0}nav div{display:flex;gap:clamp(18px,2.4vw,3
 .see{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:0}
 #cert{margin:auto;padding:0;border:0;background:none;max-width:none;max-height:none}#cert img{display:block;max-width:94vw;max-height:84svh;border-radius:8px}#cert div{display:flex;justify-content:center;gap:10px;position:sticky;bottom:0;padding:12px 0}#cert a[hidden]{display:none}#cert.page{max-height:92svh;overflow:auto}#cert.page img{max-height:none;width:min(94vw,900px)}#cert a,#cert button{display:inline-flex;align-items:center;text-decoration:none;min-height:44px;padding:0 24px;border-radius:99px;background:var(--ink);color:var(--dark);font-weight:600}#cert::backdrop{background:#0a0303e6}
 #watch{margin:auto;padding:0;border:0;background:none;color:var(--ink);max-width:none;max-height:none;width:min(94vw,1180px,142svh)}#watch video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#000}#watch p{font-size:20px;padding:12vh 0 4vh;text-align:center}#watch [hidden]{display:none}#watch div{display:flex;justify-content:center;align-items:center;gap:22px;padding:14px 0}#watch button{min-height:44px;padding:0 24px;border-radius:99px;background:var(--ink);color:var(--dark);font-weight:600}#watch a{color:inherit;font-weight:600;text-underline-offset:4px;padding:12px 0}#watch::backdrop{background:#0a0303e6}
+#broke{margin:auto;padding:0;border:0;max-width:none;width:min(92vw,680px);background:#fff3ea;color:#260803;border-radius:6px}#broke div{padding:clamp(26px,5vw,52px)}#broke small{font-size:17px;font-weight:600;color:#b42a12}#broke h2{font-size:clamp(40px,7vw,68px);margin:4px 0 16px}#broke p{font-size:clamp(19px,2.2vw,23px);line-height:1.45}#broke button{min-height:48px;margin-top:26px;padding:0 26px;border-radius:99px;background:#260803;color:#fff3ea;font-weight:600}#broke::backdrop{background:#0a0303e6}
 .thumb{display:block;padding:0;margin-top:16px}.thumb img{display:block;height:190px;width:auto;min-width:130px;max-width:100%;border-radius:8px}
 #c-top{right:var(--pad);width:auto;display:flex;justify-content:space-between;align-items:end}#c-top p{font-size:21px;max-width:16em}
+.tale{right:var(--pad);width:auto;display:grid;grid-template-columns:auto minmax(0,30em);gap:10px 5vw;align-items:end;justify-content:space-between}.tale h2{margin:0;max-width:9em}
 #c-work{inset:clamp(60px,8vh,84px) 0 auto;width:auto;text-align:center}#c-work h2{font-size:clamp(38px,5.2vw,84px);white-space:nowrap}
 #c-talk{right:var(--pad);width:auto;display:flex;justify-content:space-between;align-items:end}#c-talk p{max-width:15em;margin-bottom:18px}
 @media(max-aspect-ratio:9/10){
  .cap,.cap.right,.mid,.low,.cert{left:var(--pad);right:var(--pad);width:auto;top:auto;bottom:calc(100lvh - 100svh + 28px);translate:none;max-width:560px}
  .cap p{font-size:18px}.cap h2{font-size:44px}#c-top{display:block}#c-top .btn{margin-top:18px}
  #c-work{top:72px;bottom:auto;max-width:none}#c-work h2{font-size:min(10vw,70px)}
+ .cap.tale{display:block}.tale h2{margin-bottom:10px}
  #c-talk{display:block}nav .wide{display:none}
 }
 @media(max-height:480px) and (min-aspect-ratio:9/10){.cap{bottom:16px;width:41vw}.cap .row{flex-wrap:nowrap}.low{top:72vh}.btn{white-space:nowrap}#c-talk,#c-top,#c-work{width:auto}nav{padding-block:4px}.cap p{font-size:16px}.cap .row{margin-top:8px}.btn{min-height:44px}}
@@ -73,6 +76,7 @@ nav button{min-height:44px;padding:0}nav div{display:flex;gap:clamp(18px,2.4vw,3
 .big h2{grid-column:1/-1;font-size:clamp(56px,13vw,220px)}.big img,.few img{display:block;width:100%;height:auto;border-radius:12px}.big p{font-size:clamp(18px,1.6vw,23px);margin-bottom:20px}
 .few,.time{padding:clamp(48px,7vw,96px) var(--pad)}.few>h2,.time>h2{font-size:clamp(42px,6.4vw,92px);margin-bottom:32px}
 .few>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px}.few p{margin-top:14px}
+.chain{padding:clamp(48px,7vw,96px) var(--pad);background:#1c0704}.chain h2{font-size:clamp(42px,6.4vw,92px);margin-bottom:18px}.chain p{max-width:36em;font-size:20px}.chain ol{list-style:none;padding:0;margin-top:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:26px}.chain img{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:12px;border-bottom:3px solid #ff8a4a}.chain b{color:#ff8a4a}
 .time{background:linear-gradient(170deg,#0a0303,#7a1a0b 70%,#e0481c)}.time ol{list-style:none;padding:0;margin-top:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:32px}.time b{display:block;font:400 clamp(90px,10vw,150px)/1 Anton;color:#ff8a4a}.time>p{max-width:32em}
 @media(max-width:760px){.big{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -89,6 +93,7 @@ nav button{min-height:44px;padding:0}nav div{display:flex;gap:clamp(18px,2.4vw,3
 </main>
 <dialog id="cert" aria-label="Certificate"><img alt=""><div><a target="_blank" rel="noopener" hidden>Open the PDF</a><button>Close</button></div></dialog>
 <dialog id="watch" aria-label="Project video"><video controls playsinline preload="metadata"></video><p hidden>The video can't play here. You can watch it on GitHub.</p><div><button autofocus>Close</button><a target="_blank" rel="noopener">See it on GitHub</a></div></dialog>
+<dialog id="broke" aria-label="What broke"><div><small>What broke</small><h2></h2><p></p><button autofocus>Close</button></div></dialog>
 <noscript>Elijah Arasavilli builds AI apps. Email: elijaharasavilli@gmail.com. Code: github.com/elijaharasavilli</noscript>
 <script type="module" src="js/page.js"></script>
 </body>
