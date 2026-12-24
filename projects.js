@@ -15,7 +15,7 @@ export const projects = [
   {
     name: "Blackout", big: true, img: "img/blackout.webp",
     wall: "#ffb75e", ink: "#1d1206", door: "bars",
-    line: "Two 3D cities run by the same AI app. Break the AI and one goes dark. The other has a guard and stays lit.",
+    line: "A real AI runs two 3D cities. Break its answers and one goes dark, the guarded one stays lit. Then protect it yourself.",
     button: "Black out a city", link: "https://elijaharasavilli.github.io/blackout/",
     code: "https://github.com/elijaharasavilli/blackout",
     video: "https://github.com/user-attachments/assets/2f87fa15-3fbe-4102-b4f8-6718845731b5",

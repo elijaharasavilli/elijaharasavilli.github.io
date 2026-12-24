@@ -342,7 +342,7 @@ export async function startFilm({ canvas, caps, track, onInk, onReady }) {
   }
 
   /* ---------- draw one frame ---------- */
-  let bank = 0, lastX = 0, now = 0, last_ = -1, mx = 0, my = 0, tx = 0, ty = 0, speed = 0, inkNow = "";
+  let bank = 0, lastX = 0, now = 0, last_ = -1, mx = 0, my = 0, tx = 0, ty = 0, speed = 0, inkNow = "", lastShake = 0;
   const bgc = new THREE.Color();
   function draw(p, time) {
     G.time.value = time; pose(p);
@@ -352,7 +352,7 @@ export async function startFilm({ canvas, caps, track, onInk, onReady }) {
     const push = p < 1 ? Math.pow(1 - clamp(time / 3.2), 3) * (1 - p) : 0; bank += (clamp((V[2] - lastX) * 1.1 * (Math.abs(speed) > .004), -.05, .05) - bank) * .07; lastX = V[2];
     cam.position.set(V[2] + sx - push * .5, Math.max(.3, V[3] + sy + push * .35), V[1] + push * 2.4); cam.rotation.set(V[5] - sy * .16 - push * .04, V[4] + sx * .17 - push * .05, -bank, "YXZ");
     let shake = 0; for (const f of acts) shake += f(p, time) || 0;
-    if (shake) { cam.position.x += Math.sin(time * 91) * shake; cam.position.y += Math.cos(time * 113) * shake; }
+    lastShake = shake; if (shake) { cam.position.x += Math.sin(time * 91) * shake; cam.position.y += Math.cos(time * 113) * shake; }
     cam.fov = (P ? 50 : 38) + clamp(Math.abs(speed) * 4, 0, 4) * ss(1.2, 2, p); cam.updateProjectionMatrix(); cam.projectionMatrix.elements[9] = -2 * V[6]; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld();
     gl.render(scene, cam);
     let ink = ""; for (const b of beats) {
@@ -399,6 +399,8 @@ export async function startFilm({ canvas, caps, track, onInk, onReady }) {
     go(id, ms = 1700) { const b = beats.find(k => k.id === id); if (!b) return; const to = (b.a < 0 ? 0 : b.b > 1e8 ? end : lerp(b.a, b.b, .52)) * vh, from = scrollY, s = performance.now(); let stop = false; going = true; stopGlide(); const kill = () => { stop = true; going = false; }; addEventListener("wheel", kill, { once: true, passive: true }); addEventListener("touchstart", kill, { once: true, passive: true }); const f = n => { if (stop) return; const u = clamp((n - s) / ms), e = u < .5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2; scrollTo(0, from + (to - from) * e); if (u < 1) requestAnimationFrame(f); else going = false; }; requestAnimationFrame(f); },
     still(p, time = 9) { on = false; cancelAnimationFrame(raf); speed = 0; bank = 0; draw(p, time); draw(p, time); return gl.info.render; },
     size: () => ({ W, H, dpr, P }),
+    /** For the sound: place in the film, speed, how hard something just landed, and what is on screen. */
+    get state() { return { p: cur, place: cur / end, speed: on ? speed : 0, hit: on ? lastShake : 0, beat: beats.find(b => b.a >= 0 && cur > b.a && cur < b.b)?.id ?? "" }; },
   };
   onReady(api); raf = requestAnimationFrame(loop); return api;
 }
