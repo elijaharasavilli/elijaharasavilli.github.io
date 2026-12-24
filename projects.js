@@ -18,6 +18,7 @@ export const projects = [
     line: "Two 3D cities run by the same AI app. Break the AI and one goes dark. The other has a guard and stays lit.",
     button: "Black out a city", link: "https://elijaharasavilli.github.io/blackout/",
     code: "https://github.com/elijaharasavilli/blackout",
+    video: "https://github.com/user-attachments/assets/2f87fa15-3fbe-4102-b4f8-6718845731b5",
   },
   {
     name: "PathFinder", big: true, img: "img/pathfinder.webp",
