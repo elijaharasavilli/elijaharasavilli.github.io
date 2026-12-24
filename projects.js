@@ -20,7 +20,7 @@ export const projects = [
     button: "Black out a city", link: "https://elijaharasavilli.github.io/blackout/",
     broke: "My first recording ran on real AI, and one answer was missing. The AI was fine. My own time limit was too short, so I had cut it off. I fixed the limit and recorded everything again.",
     code: "https://github.com/elijaharasavilli/blackout",
-    video: "https://github.com/user-attachments/assets/2f87fa15-3fbe-4102-b4f8-6718845731b5",
+    video: "https://github.com/user-attachments/assets/b9841a6c-5401-4980-b107-5091acb27dbe",
   },
   {
     name: "PathFinder", big: true, img: "img/pathfinder.webp",
@@ -29,6 +29,7 @@ export const projects = [
     button: "Try it, no account", link: "https://pathfinderstudents.vercel.app",
     broke: "Sometimes the AI scored an interview and sent back text the app couldn't read, so the student got nothing. Now it reads each answer again on its own, and a score always comes.",
     code: "https://github.com/elijaharasavilli/pathfinder-students",
+    video: "https://github.com/user-attachments/assets/48209a45-2e99-4357-97d8-bac34f1499be",
   },
   {
     name: "Ask India's Data", big: true, img: "img/aid.webp",
@@ -37,7 +38,7 @@ export const projects = [
     button: "Ask something", link: "https://ask-indias-data.onrender.com",
     broke: "One visitor waited 51 seconds, because a busy model said nothing at all and the app kept waiting. Now a second model is asked after 12 seconds and the first good answer wins.",
     code: "https://github.com/elijaharasavilli/Ask-Indias-Data",
-    video: "https://github.com/user-attachments/assets/096434e6-e886-401c-9031-4665e12a51fd",
+    video: "https://github.com/user-attachments/assets/f2b33040-7b7d-41e7-bdc0-9aba8ab630f0",
   },
   {
     name: "ChaosLLM", big: true, img: "img/chaosllm.webp",
@@ -59,6 +60,7 @@ export const projects = [
   {
     name: "RepoRound", img: "img/reporound.webp",
     line: "It reads your code like a senior engineer, marks it in red pen, then interviews you about it.",
+    button: "See a real review", link: "https://reporound-qmea.onrender.com/#/review/example",
     broke: "I nearly put it online with one shared list. Every visitor could have opened everybody's interviews and resumes. Now an interview opens only in the browser that gave it.",
     code: "https://github.com/elijaharasavilli/reporound",
     video: "https://github.com/user-attachments/assets/7bc5c104-d3b5-4103-8f01-89a9898f2d17",
@@ -69,13 +71,14 @@ export const projects = [
     broke: "One night two series stopped. The server had asked for a new link one moment too early, remembered \"no such address\", and never looked again. Now it waits for the link and checks it the way Instagram does.",
     button: "See the cuts", link: "https://elijaharasavilli.github.io/autoreel-ai/",
     code: "https://github.com/elijaharasavilli/autoreel-ai",
-    video: "https://github.com/user-attachments/assets/eddad228-fdc9-4c83-9442-5beeba317cd4",
+    video: "https://github.com/user-attachments/assets/1e7ddcbe-2a62-4688-a422-a4d5926e9bb6",
   },
   {
     name: "CampusBot", img: "img/campusbot.webp",
     line: "Students type two letters in Telegram and get the question bank, their exam seat or today's classes.",
     broke: "The bot asked if the college was closed. I typed \"Yes\", and it sent me a PDF, because it searched for the word. Now an answer to its question counts as an answer.",
     code: "https://github.com/elijaharasavilli/campusbot",
+    video: "https://github.com/user-attachments/assets/79340113-a3bd-4ba0-8f96-4f25ca9b2158",
   },
 ];
 
