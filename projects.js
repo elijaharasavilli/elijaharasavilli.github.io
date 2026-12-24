@@ -13,6 +13,13 @@
 
 export const projects = [
   {
+    name: "Blackout", big: true, img: "img/blackout.webp",
+    wall: "#ffb75e", ink: "#1d1206", door: "bars",
+    line: "Two 3D cities run by the same AI app. Break the AI and one goes dark. The other has a guard and stays lit.",
+    button: "Black out a city", link: "https://elijaharasavilli.github.io/blackout/",
+    code: "https://github.com/elijaharasavilli/blackout",
+  },
+  {
     name: "PathFinder", big: true, img: "img/pathfinder.webp",
     wall: "#ff5a5f", ink: "#22060a", door: "swing",
     line: "A student picks a career. The app gives one small plan a day, video lessons in four languages and an AI interview.",
@@ -21,7 +28,7 @@ export const projects = [
   },
   {
     name: "Ask India's Data", big: true, img: "img/aid.webp",
-    wall: "#c6f432", ink: "#10140a", door: "bars",
+    wall: "#c6f432", ink: "#10140a", door: "swing",
     line: "Ask a question about India in plain words. The AI writes the SQL and shows where every number came from.",
     button: "Ask something", link: "https://ask-indias-data.onrender.com",
     code: "https://github.com/elijaharasavilli/Ask-Indias-Data",
@@ -68,7 +75,7 @@ export const years = [
     img: "img/cert-2024.webp", alt: "Certificate: Artificial Intelligence with Deep Learning workshop, Mechanica, IIT Madras, 9 November 2024" },
   { year: "2025", text: "A 45 hour deep learning bootcamp with Mechanica, IIT Madras. I built a model that predicts if airline customers are happy.",
     img: "img/cert-2025.webp", alt: "Certificate: 45 hour bootcamp, Artificial Intelligence with Deep Learning, June to July 2025" },
-  { year: "2026", text: "Finished the AI course at Elewayte. Amazon ML Challenge with my team. Seven AI projects, built and tested.",
+  { year: "2026", text: "Finished the AI course at Elewayte. Amazon ML Challenge with my team. Eight AI projects, built and tested.",
     img: "img/cert-2026.webp", alt: "Certificate: Artificial Intelligence course, Elewayte, December 2025 to January 2026" },
   { year: "2027", text: "AI engineer internship. Maybe with your team?", img: "img/frame-2027.webp" },
 ];
