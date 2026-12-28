@@ -55,7 +55,7 @@ export const projects = [
     button: "Try the demo", link: "https://pointsman.onrender.com",
     broke: "A model can answer fast, politely and wrong. Switching models doesn't help if nobody notices. So the app can now send a rule, like \"never less power than the city needs\", and a bad answer is asked again.",
     code: "https://github.com/elijaharasavilli/pointsman",
-    video: "https://github.com/user-attachments/assets/ad37f74a-2ae7-448b-81d3-f77236708bcd",
+    video: "https://github.com/user-attachments/assets/955895b7-04d3-4d10-bc4f-0fefa5837a78",
   },
   {
     name: "RepoRound", img: "img/reporound.webp",
