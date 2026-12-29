@@ -13,6 +13,7 @@ void first;
 
 /* film captions */
 const cap = (id, html, cls = "", style = "") => `<section class="cap ${cls}" id="c-${id}" ${style ? `style="${style}"` : ""}>${html}</section>`;
+// reporound: ok, every value goes through E() and comes from projects.js
 $("caps").innerHTML = cap("top", `<h1 style="font:inherit"><p>${E(me.hello)}</p></h1><div class="row"><button class="btn" data-go="work">See my work</button><button class="see" data-sound>Turn on the sound</button></div>`)
   + cap("work", "<h2>Walk through my work</h2>")
   + projects.map((p, i) => cap("p" + i, p.big ? `<p>${E(p.line)}</p>${links(p)}` : `<h2>${E(p.name)}</h2><p>${E(p.line)}</p>${links(p)}`, p.big ? "mid low" : "mid", p.big ? `--c:${E(p.ink)};--b:${E(p.ink)};--bt:${E(p.wall)}` : "")).join("")
@@ -22,6 +23,7 @@ $("caps").innerHTML = cap("top", `<h1 style="font:inherit"><p>${E(me.hello)}</p>
   + cap("talk", `<div><p>${E(me.ask)}</p>${contact}</div>`);
 
 /* quick view */
+// reporound: ok, every value goes through E() and comes from projects.js
 $("plain").innerHTML = `<div class="over" id="q-top"><picture><source media="(max-aspect-ratio:9/10)" srcset="img/hero-phone.webp"><img src="img/hero-laptop.webp" alt="${E(me.full)} in front of his name in giant red letters"></picture><div><p>${E(me.hello)}</p></div></div><div id="q-work"></div>`
   + projects.filter(p => p.big).map(p => `<section class="big" style="--w:${E(p.wall)};--i:${E(p.ink)};--b:${E(p.ink)};--bt:${E(p.wall)}"><h2 ${p.title ? `style="color:${E(p.title)}"` : ""}>${E(p.name)}</h2><img src="${E(p.img)}" width="1280" height="800" loading="lazy" alt="Screen of ${E(p.name)}"><div><p>${E(p.line)}</p>${links(p)}</div></section>`).join("")
   + `<section class="few"><h2>More projects</h2><div>${projects.filter(p => !p.big).map(p => `<article><img src="${E(p.img)}" width="1280" height="800" loading="lazy" alt=""><p><b>${E(p.name)}.</b> ${E(p.line)}</p>${p.link ? `<div style="margin-top:14px">${links(p)}</div>` : links(p)}</article>`).join("")}</div></section>`

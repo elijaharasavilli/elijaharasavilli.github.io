@@ -60,7 +60,7 @@ export const projects = [
   {
     name: "RepoRound", img: "img/reporound.webp",
     line: "It reads your code like a senior engineer, marks it in red pen, then interviews you about it.",
-    button: "See a real review", link: "https://reporound-qmea.onrender.com/#/review/example",
+    button: "See a finished review", link: "https://reporound-qmea.onrender.com/#/review/example",
     broke: "I nearly put it online with one shared list. Every visitor could have opened everybody's interviews and resumes. Now an interview opens only in the browser that gave it.",
     code: "https://github.com/elijaharasavilli/reporound",
     video: "https://github.com/user-attachments/assets/7bc5c104-d3b5-4103-8f01-89a9898f2d17",
