@@ -5,7 +5,7 @@
    2. Copy one block below, paste it where you want it, change the words.
    The film makes the room, the letters, the door and the camera path for it.
 
-   big: true  -> it gets its own coloured room. Keep 3 or 4 big ones.
+   big: true  -> it gets its own coloured room. Keep 6 or less big ones.
    no big     -> it hangs in the "more projects" hall.
    wall, ink  -> room colour, and the colour of the letters and text on it.
    door       -> how its screen opens: "swing", "bars" or "crash".
@@ -13,6 +13,22 @@
    broke      -> a true story about something that went wrong. It adds a "What broke" button. */
 
 export const projects = [
+  {
+    name: "Saatchi", big: true, img: "img/saatchi.webp",
+    wall: "#2457d6", ink: "#ffffff", title: "#ffd27a", door: "crash",
+    line: "For cyber crime police. It shows who really used a bank account, attacks its own case like a defence lawyer, and works out each victim's money. All data is invented.",
+    button: "Open the demo", link: "https://elijaharasavilli.github.io/Saatchi/",
+    broke: "I let a bigger AI model write the practice talk with a fraudster. It forgot its role and warned him to be careful online. So now no chat model writes a sentence. It may only pick from a list that I can check.",
+    code: "https://github.com/elijaharasavilli/saatchi",
+  },
+  {
+    name: "Clinturn", big: true, img: "img/clinturn.webp",
+    wall: "#8fe3c0", ink: "#06261b", door: "swing",
+    line: "For small clinics. Patients book by WhatsApp or a missed call, the slip prints when they walk in, and the doctor still writes with a pen. WhatsApp and calls are in test mode.",
+    broke: "The waiting room screen should say every name. For three of the four people in my demo it only rang a bell, because the computer had no Tamil or Telugu voice. Now each clinic picks its language, and the screen says when a voice is missing.",
+    code: "https://github.com/elijaharasavilli/vaani",
+    video: "https://github.com/user-attachments/assets/fd1b259b-0abb-4b07-8740-0952da1e830e",
+  },
   {
     name: "Blackout", big: true, img: "img/blackout.webp",
     wall: "#ffb75e", ink: "#1d1206", door: "bars",
@@ -97,7 +113,7 @@ export const years = [
     img: "img/cert-2024.webp", alt: "Certificate: Artificial Intelligence with Deep Learning workshop, Mechanica, IIT Madras, 9 November 2024" },
   { year: "2025", text: "A 45 hour deep learning bootcamp with Mechanica, IIT Madras. I built a model that predicts if airline customers are happy.",
     img: "img/cert-2025.webp", alt: "Certificate: 45 hour bootcamp, Artificial Intelligence with Deep Learning, June to July 2025" },
-  { year: "2026", text: "Finished the AI course at Elewayte. Amazon ML Challenge with my team. Eight AI projects, built and tested.",
+  { year: "2026", text: "Finished the AI course at Elewayte. Amazon ML Challenge with my team. Ten AI projects, built and tested.",
     img: "img/cert-2026.webp", alt: "Certificate: Artificial Intelligence course, Elewayte, December 2025 to January 2026" },
   { year: "2027", text: "AI engineer internship. Maybe with your team?", img: "img/frame-2027.webp" },
 ];

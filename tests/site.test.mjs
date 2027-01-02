@@ -99,3 +99,13 @@ test("every import in the site's own code points to a file", () => {
 test("no phone number is on the public site", () => {
   assert.doesNotMatch(read("projects.js") + read("index.html"), /(?:\+91[\s-]?)?\b[6-9]\d{4}[\s-]?\d{5}\b/);
 });
+
+test("the Saatchi demo is linked with its capital S, and the small letter address leads there", () => {
+  const demo = "https://elijaharasavilli.github.io/Saatchi/"; // GitHub Pages tells big and small letters apart
+  assert.equal(projects.find((p) => p.name === "Saatchi").link, demo);
+  assert.ok(read("saatchi/index.html").includes(`url=${demo}`));
+});
+
+test("the page never counts the years by itself", () => {
+  assert.doesNotMatch(read("js/page.js"), /getFullYear/);
+});

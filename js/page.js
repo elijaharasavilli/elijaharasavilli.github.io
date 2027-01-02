@@ -5,11 +5,10 @@ import { Sound } from "./sound.js";
 const $ = id => document.getElementById(id), root = document.documentElement;
 const E = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const out = (href, text, cls = "") => `<a href="${E(href)}" ${cls ? `class="${cls}"` : ""} ${/^http/.test(href) ? 'target="_blank" rel="noopener"' : ""}>${E(text)}</a>`;
-const links = p => p.link || p.code ? `<div class="row">${p.link ? out(p.link, p.button || "Open it", "btn") : ""}${p.video ? `<button class="see" data-video="${projects.indexOf(p)}" aria-label="Watch the ${E(p.name)} video">Watch</button>` : ""}${p.broke ? `<button class="see" data-broke="${projects.indexOf(p)}" aria-label="What broke in ${E(p.name)}">What broke</button>` : ""}${p.code ? out(p.code, p.video ? "Code" : "See the code") : ""}</div>` : "";
+const links = p => p.link || p.code ? `<div class="row">${p.link ? out(p.link, p.button || "Open it", "btn") : ""}<span class="row">${p.video ? `<button class="see" data-video="${projects.indexOf(p)}" aria-label="Watch the ${E(p.name)} video">Watch</button>` : ""}${p.broke ? `<button class="see" data-broke="${projects.indexOf(p)}" aria-label="What broke in ${E(p.name)}">What broke</button>` : ""}${p.code ? out(p.code, p.video ? "Code" : "See the code") : ""}</span></div>` : "";
 const contact = `<div class="row">${out("mailto:" + me.email, me.email, "btn")}<span class="row">${me.links.map(l => out(l[1], l[0])).join("")}${me.resume ? `<button class="see" data-resume>Resume</button>` : ""}</span></div>`;
-const from = `${me.study}`, first = +years[0].year, now = years.filter(y => +y.year <= new Date().getFullYear()).length;
-const words = ["", "One year", "Two years", "Three years", "Four years", "Five years", "Six years", "Seven years", "Eight years", "Nine years", "Ten years"], about = `${words[now] || now + " years"} of building`;
-void first;
+// "since" stays true every year. Counting the years said "four years" on 1 January 2027, and that was wrong.
+const from = `${me.study}`, about = `Building since ${years[0].year}`;
 
 /* film captions */
 const cap = (id, html, cls = "", style = "") => `<section class="cap ${cls}" id="c-${id}" ${style ? `style="${style}"` : ""}>${html}</section>`;
