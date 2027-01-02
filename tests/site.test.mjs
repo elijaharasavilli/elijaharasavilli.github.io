@@ -46,7 +46,7 @@ test("big projects have a colour, a door the film knows, and text that can be re
   for (const p of projects.filter((q) => q.big)) {
     assert.match(p.wall, COLOUR, p.name);
     assert.match(p.ink, COLOUR, p.name);
-    assert.ok(["swing", "bars", "crash"].includes(p.door), `${p.name}: door ${p.door}`);
+    assert.ok(["chain", "print", "power", "steps", "chart", "crash", "swing", "bars"].includes(p.door), `${p.name}: door ${p.door}`);
     assert.ok(contrast(p.wall, p.ink) >= 4.5, `${p.name}: ink on wall is hard to read`);
   }
 });
@@ -89,7 +89,7 @@ test("the page has a title, a description and a picture for sharing", () => {
 });
 
 test("every import in the site's own code points to a file", () => {
-  for (const name of ["js/page.js", "js/film.js", "js/reflector.js", "js/sound.js"]) {
+  for (const name of ["js/page.js", "js/film.js", "js/doors.js", "js/reflector.js", "js/sound.js"]) {
     for (const [, from] of read(name).matchAll(/(?:from|import\()\s*["'](\.[^"']+)["']/g)) {
       assert.ok(existsSync(new URL(from, file(name))), `${name} imports ${from}`);
     }

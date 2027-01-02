@@ -10,7 +10,7 @@ A 3D film you move by scrolling. You walk through my projects, watch their video
 
 ## Features
 
-- **Every project has its own room.** The room, the 3D letters, the door and the camera path are made from a few lines of text.
+- **Every project has its own room and its own moment.** A chain breaks, a slip prints and flies past you, the power goes out, a screen folds into steps or grows into a chart. The room, the 3D letters and the camera path are made from a few lines of text.
 - **Watch and What broke.** Each project has its video and a true story about something that went wrong.
 - **Quick view.** One plain page with everything, for people in a hurry. It also opens by itself when a phone asks for less motion or can't draw 3D.
 - **Sound made with code.** It is off until you turn it on.
@@ -23,6 +23,7 @@ Plain HTML, CSS and JavaScript with [three.js](https://threejs.org). No framewor
 |---|---|
 | `projects.js` | All the words: projects, years, contact. The only file to edit |
 | `js/film.js` | The 3D rooms and the camera |
+| `js/doors.js` | What each screen does when you scroll through it: metal, paper, sparks and light |
 | `js/page.js` | The text on the film, the menu, the quick view and the windows |
 | `js/reflector.js`, `js/sound.js` | The wet floor, and the sound |
 | `tests/site.test.mjs` | Checks the words, the pictures and the links inside the site |

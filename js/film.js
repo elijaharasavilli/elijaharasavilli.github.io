@@ -2,6 +2,7 @@
    You never need to change this file to add a project. Change projects.js. */
 import * as THREE from "three";
 import { Reflector } from "./reflector.js";
+import { doorKit, hang, rooms } from "./doors.js";
 import { projects, story, years, me } from "../projects.js";
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -35,7 +36,7 @@ export async function startFilm({ canvas, caps, track, onInk, onReady }) {
   }, undefined, () => no(new Error("Could not load " + url))));
   const T = {}, need = { me: "img/me.webp", walk: "img/walk.webp" };
   const jobs = Object.entries(need).map(async ([k, u]) => { T[k] = await load(u); });
-  jobs.push(load("img/wall.jpg", true).then(t => { T.wall = t; }));
+  jobs.push(load("img/wall.jpg", true).then(t => { T.wall = t; T.plaster = t.clone(); T.plaster.anisotropy = 1; T.plaster.needsUpdate = true; }));
   years.forEach((y, i) => { if (y.img) jobs.push(load(y.img).then(t => { T["y" + i] = t; })); });
   projects.forEach((p, i) => jobs.push(load(p.img).then(t => { T["p" + i] = t; })));
   let font;
@@ -93,7 +94,7 @@ export async function startFilm({ canvas, caps, track, onInk, onReady }) {
     const k = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); k.userData = { w, h, u }; return k;
   }
   const shadowMat = (tex, a) => mat(`uniform sampler2D t;uniform float a;void main(){float s=0.;for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){vec2 q=(v-.5)*1.2+.5+vec2(float(i)*.034,float(j)*.014);s+=texture2D(t,q,3.5).a*step(0.,q.x)*step(q.x,1.)*step(q.y,1.)*step(0.,q.y);}gl_FragColor=vec4(.03,.004,0.,s/25.*a);}`, { t: { value: tex }, a: { value: a } }, { o: { transparent: true, depthWrite: false } });
-  const glowMat = (body, u = {}, blending = THREE.AdditiveBlending) => mat(`uniform float a;void main(){${body}}`, { a: { value: 1 }, ...u }, { o: { transparent: true, depthWrite: false, blending, side: THREE.DoubleSide } });
+  const glowMat = (body, u = {}, blending = THREE.AdditiveBlending) => mat(`uniform float a;${Object.entries(u).map(([q, x]) => `uniform ${x.value.isColor ? "vec3" : "float"} ${q};`).join("")}void main(){${body}}`, { a: { value: 1 }, ...u }, { o: { transparent: true, depthWrite: false, blending, side: THREE.DoubleSide } });
   const smoke = (parent, w, h, x, y, z, a, col = "1.,.36,.13") => { const m = add(parent, new THREE.PlaneGeometry(w, h), glowMat(`float f=fbm(vec2(v.x*5.+time*.045+${(-z).toFixed(2)},v.y*2.2-time*.02));f*=fbm(vec2(v.x*2.-time*.03,v.y*1.4+3.));gl_FragColor=vec4(vec3(${col})*smoothstep(.10,.5,f)*sin(v.x*3.1416)*pow(max(0.,1.-v.y),1.3)*smoothstep(0.,.2,v.y)*a*exp(-distance(w,cameraPosition)*.02),1.);`), x, y, z); m.material.uniforms.a.value = a; return m; };
 
   const screenFrag = `uniform sampler2D t;uniform vec3 edge;uniform float lit;void main(){vec3 n=normalize(N);vec3 c=texture2D(t,v).rgb;float f=step(.5,abs(o.z-ZF)<.004?1.:0.);
@@ -105,7 +106,7 @@ export async function startFilm({ canvas, caps, track, onInk, onReady }) {
   }
 
   /* ---------- the world, rebuilt when the window changes shape ---------- */
-  let world, keys, beats, acts, end, P, W, H, vh, dpr, floor, bgKeys;
+  let world, keys, beats, acts, end, P, W, H, vh, dpr, floor, bgKeys, fx = [0, 0]; const own = [];
   function build() {
     W = innerWidth; H = Math.max(canvas.clientHeight, 300);
     const asp = W / H; P = asp < .9; vh = innerHeight * .8;
@@ -114,7 +115,7 @@ export async function startFilm({ canvas, caps, track, onInk, onReady }) {
     gl.setPixelRatio(dpr); gl.setSize(W, H, false);
     const FOV = P ? 50 : 38; cam.fov = FOV; cam.aspect = asp;
     const Hv = d => 2 * d * Math.tan(FOV * Math.PI / 360), Wv = d => Hv(d) * asp;
-    if (world) { world.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); floor.dispose?.(); scene.remove(world); }
+    if (world) { own.splice(0).forEach(x => x.dispose()); world.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); floor.dispose?.(); scene.remove(world); }
     world = new THREE.Group(); scene.add(world);
     keys = []; bgKeys = []; beats = []; acts = [];
     let t = 0; const key = (p, z, x, y, yaw = 0, pitch = 0, sh = 0, fd = .05) => keys.push([p, z, x, y, yaw, pitch, sh, fd]);
@@ -187,16 +188,20 @@ export async function startFilm({ canvas, caps, track, onInk, onReady }) {
     const doorW0 = P ? 2.7 : 4.4;
     const dark = add(world, hole(40, 14, 0, doorW0, 3.3), mat(`void main(){vec3 c=vec3(.055,.016,.011);c+=vec3(.5,.13,.04)*exp(-max(length(w.xy-vec2(0.,1.6))-1.5,0.)*.9)*.55;gl_FragColor=vec4(fog(c,w),1.);}`), 0, 0, zE);
     acts.push(p => { dark.visible = p < 5.4; });
-    const kind0 = (b, n) => b.door || ["swing", "bars", "crash"][n % 3];
+    const KINDS = Object.keys(rooms), kind0 = (b, n) => b.door || KINDS[n % KINDS.length], kit = doorKit({ mat, add, glowMat, slab, P, G, own }); fx[0] = t;
     let z = zE - .3;
     big.forEach((b, n) => {
       const far = z - RL, cx = P ? 0 : (n % 2 ? -1 : 1) * RW * .215, nx = big[n + 1], nextC = nx ? nx.wall : "#2a0a05", room = new THREE.Group(); world.add(room);
-      const u = { col: { value: rgb(b.wall) }, nxt: { value: rgb(nextC) }, op: { value: 0 }, R: { value: new THREE.Vector4(RW, RH, far, z) }, dr: { value: new THREE.Vector3(cx, dh / 2, far) } };
-      const wall = mat(`uniform vec3 col,nxt,dr;uniform float op;uniform vec4 R;void main(){vec3 n=abs(N);float a=1.;
+      const u = { col: { value: rgb(b.wall) }, nxt: { value: rgb(nextC) }, op: { value: 0 }, dm: { value: 1 }, wt: { value: T.plaster }, R: { value: new THREE.Vector4(RW, RH, far, z) }, dr: { value: new THREE.Vector3(cx, dh / 2, far) } };
+      const wall = mat(`uniform sampler2D wt;uniform vec3 col,nxt,dr;uniform float op,dm;uniform vec4 R;void main(){vec3 n=abs(N);float a=1.;
         if(n.x<.5)a*=1.-.30*exp(-(R.x*.5-abs(w.x))*1.5);if(n.y<.5){a*=1.-.34*exp(-w.y*1.7);a*=1.-.24*exp(-(R.y-w.y)*1.5);}if(n.z<.5){a*=1.-.34*exp(-(w.z-R.z)*1.3);}
-        float s=n.x>.5?.84:n.y>.5?.9:1.;a*=.93+.12*smoothstep(R.y,0.,abs(w.y-R.y*.62)*1.6);a*=.985+.03*fbm(w.xy*3.+w.zz*2.);
-        vec3 c=col*a*s;vec3 q=w-dr;float sp=exp(-max(length(q*vec3(1.,1.,.8))-1.4,0.)*.75)*op;c=mix(c,nxt*1.05,sp*.6);
-        if(w.z<R.z-.02)c=mix(col*.55,nxt,op*.75);gl_FragColor=vec4(fog(c,w),1.);}`, u, { o: { side: THREE.DoubleSide } });
+        float s=n.x>.5?.84:n.y>.5?.9:1.;a*=.93+.12*smoothstep(R.y,0.,abs(w.y-R.y*.62)*1.6);
+        vec2 pq=n.x>.5?w.zy:n.y>.5?w.xz:w.xy;if(cameraPosition.y>0.){float pl=texture2D(wt,pq*.42).r,pr=texture2D(wt,pq*.42+.0022).r;a*=1.+clamp((pl-pr)*.55,-.06,.06);} // the mirror in the floor does not need the plaster
+
+        vec2 jd=abs(w.xy-vec2(dr.x,dr.y))-vec2(${(dw / 2).toFixed(3)},${(dh / 2).toFixed(3)});if(n.z>.5)a*=1.-.22*exp(-length(max(jd,0.))*5.)*(1.-op);
+        vec3 V=normalize(cameraPosition-w);a*=1.+.10*pow(1.-abs(dot(normalize(N),V)),3.);
+        vec3 c=col*a*s*dm;vec3 q=w-dr;float sp=exp(-max(length(q*vec3(1.,1.,.8))-1.4,0.)*.75)*op;c=mix(c,nxt*1.05,sp*.6);
+        if(w.z<R.z-.02)c=mix(col*.55*dm,nxt,op*.75);gl_FragColor=vec4(fog(c,w),1.);}`, u, { o: { side: THREE.DoubleSide } });
       add(room, hole(RW, RH, cx, dw, dh), wall, 0, 0, far);
       const sideG = new THREE.PlaneGeometry(RL, RH); const l = add(room, sideG, wall, -RW / 2, RH / 2, (z + far) / 2); l.rotation.y = Math.PI / 2; const r = add(room, sideG, wall, RW / 2, RH / 2, (z + far) / 2); r.rotation.y = -Math.PI / 2;
       const c = add(room, new THREE.PlaneGeometry(RW, RL), wall, 0, RH, (z + far) / 2); c.rotation.x = Math.PI / 2;
@@ -207,10 +212,10 @@ export async function startFilm({ canvas, caps, track, onInk, onReady }) {
       // the door
       const door = new THREE.Group(); door.position.set(cx, 0, far); room.add(door); let open;
       const tx = T["p" + b.i], kind = kind0(b, n);
-      if (kind === "swing") {
-        const sd = cx < 0 ? -1 : 1, piv = new THREE.Group(); piv.position.x = sd * dw / 2; const s = slab(tx, dw, dh, .16, "#2a0a10"); s.position.set(-sd * dw / 2, 0, .02); piv.add(s); door.add(piv);
-        open = o => { piv.rotation.y = -sd * ss(0, 1, o) * 1.82; };
-      } else if (kind === "bars") {
+      const zi = zones.length - 1, zc0 = rgb(b.wall), outS = cx ? Math.sign(cx) : 1;
+      const act = (rooms[kind] || (kind === "bars" ? null : rooms.swing))?.(kit, { door, room, tex: tx, dw, dh, n, out: outS, wall: b.wall, next: nextC, RW, RH, RL, far, names, light: v => { u.dm.value = v; floor.material.uniforms.zcol.value[zi].copy(zc0).multiplyScalar(v); } });
+      if (kind !== "crash" && kind !== "bars") open = null;
+      else if (kind === "bars") {
         const nb = P ? 9 : 14, bw = dw / nb, bars = [], ht = [.42, .55, .5, .7, .62, .95, .74, 1, .82, .6, .86, .68, .45, .58];
         for (let i = 0; i < nb; i++) { const g = new THREE.BoxGeometry(bw, dh, .5); const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, (i + uv.getX(k)) / nb); g.translate(0, dh / 2, -.25); const m = add(door, g, mat(screenFrag.replace("ZF", "0."), { t: { value: tx }, edge: { value: rgb("#a9d818") }, lit: { value: 1 } }), (i + .5) * bw - dw / 2, 0, .02); bars.push(m); }
         open = o => bars.forEach((m, i) => { const v1 = ht[i % 14] * .8; m.scale.x = 1 - .012 * Math.min(1, o * 8); m.position.y = -dh * (1 - v1) * ss(0, .42, o) - dh * v1 * 1.03 * ss(.5 + (i * 5 % nb) / nb * .16, .82 + (i * 5 % nb) / nb * .16, o); });
@@ -230,15 +235,15 @@ export async function startFilm({ canvas, caps, track, onInk, onReady }) {
         }), 0, 0, .02); m.frustumCulled = false; open = o => { u2.op.value = o; m.visible = o < .995; };
       }
       const a0 = t, b0 = a0 + 1.0, sgn = cx ? Math.sign(cx) : 0;
-      key(a0 + .42, z - RL * .1, (n % 2 ? -1 : 1) * (P ? .3 : 1.3), P ? 3.1 : 4.1, (n % 2 ? -1 : 1) * (P ? .03 : .1), P ? -.1 : -.15, shR * .6, .004); key(b0, far + DR, 0, ry, 0, 0, shR, .003); key(b0 + .5, far + DR - .35, 0, ry, 0, 0, shR, .003); if (kind0(b, n) === "crash") key(b0 + .64, far + DR + .25, 0, ry - .1, 0, .01, shR, .003);
-      key(b0 + 1.08, far + DR * .48, cx * .55, lerp(ry, 1.4, .6), -sgn * .2, .03, shR * .5, .003); key(b0 + 1.55, far + .1, cx, 1.35, 0, 0, 0, .004);
-      beats.push({ id: "p" + b.i, a: b0 - .35, b: b0 + .72, ink: b.ink, right: cx < 0 });
+      key(a0 + .42, z - RL * .1, (n % 2 ? -1 : 1) * (P ? .3 : 1.3), P ? 3.1 : 4.1, (n % 2 ? -1 : 1) * (P ? .03 : .1), P ? -.1 : -.15, shR * .6, .004); key(b0, far + DR, 0, ry, 0, 0, shR, .003); key(b0 + .5, far + DR - .35, 0, ry, 0, 0, shR, .003); if (kind === "crash") key(b0 + .64, far + DR + .25, 0, ry - .1, 0, .01, shR, .003);
+      const cv = act?.cam; key(b0 + 1.08, far + DR * .48, cx * .55, cv ? cv.mid[1] + .5 : lerp(ry, 1.4, .6), -sgn * .2, cv ? -.06 : .03, shR * .5, .003); key(b0 + 1.55, far + .1, cx, cv ? cv.end : 1.35, 0, 0, 0, .004);
+      const beat = { id: "p" + b.i, a: b0 - .35, b: b0 + .72, ink: b.ink, right: cx < 0 }; beats.push(beat);
       const t0 = a0, tB = b0;
-      acts.push(p => {
+      acts.push((p, time) => {
         room.visible = p > (n ? t0 - 1.1 : 1.2) && p < tB + 1.75; if (!room.visible) return 0;
-        const o = clamp((p - tB - .5) / .85); open(o); u.op.value = ss(.1, .8, o);
-        names.forEach((m, i) => { const q = ss(0, 1, (p - (tB - 1.05) - i * .03) / .4); m.position.z = far - .5 * (1 - q); });
-        return kind === "crash" ? Math.exp(-Math.abs(o - .16) * 26) * .03 * (o > .05) : 0;
+        const o = clamp((p - tB - .5) / .85), hit = act?.set(o, time, p > t0) || 0; open?.(o); beat.now = act?.ink?.(o) || ""; u.op.value = ss(.1, .8, o);
+        names.forEach((m, i) => { const q = ss(0, 1, (p - (tB - 1.05) - i * .03) / .4); m.position.z = far - .5 * (1 - q); m.visible = q > 0; }); // hidden until they come, or thin lines of them show on the wall
+        return hit + (kind === "crash" ? Math.exp(-Math.abs(o - .16) * 26) * .03 * (o > .05) : 0);
       });
       t = b0 + 1.55; z = far - .3;
     });
@@ -247,17 +252,22 @@ export async function startFilm({ canvas, caps, track, onInk, onReady }) {
     const DS = P ? 7 : 7.4, sw = P ? Wv(DS) * .88 : Math.min(Wv(DS) * .56, 4.8), sh = sw * .625, sy = P ? .95 : .55, hy = P ? 1.75 : 1.85, dark2 = new THREE.Group(); world.add(dark2);
     const step = DS + 2.6; let zs = z - DS - 2; const tH = t;
     small.forEach((b, n) => {
-      const sd = n % 2 ? 1 : -1, x = P ? 0 : sd * Wv(DS) * .195, piv = new THREE.Group(); piv.position.set(x + (P ? sw / 2 : sd * sw / 2), 0, zs); dark2.add(piv);
-      const s = slab(T["p" + b.i], sw, sh, .14, "#3a120a", 1); s.position.set(P ? -sw / 2 : -sd * sw / 2, sy, 0); piv.add(s);
-      const led = add(piv, new THREE.BoxGeometry(sw, .035, .06), mat(`uniform float a;void main(){gl_FragColor=vec4(fog(vec3(1.,.46,.2)*a,w),1.);}`, { a: { value: 1 } }), s.position.x, sy - .09, 0);
-      const halo = add(piv, new THREE.PlaneGeometry(sw * 2.2, sh * 2.6), glowMat(`vec2 p=(v-.5)*vec2(2.2,2.6);float d=length(max(abs(p)-vec2(.5),0.));gl_FragColor=vec4(vec3(1.,.27,.09)*exp(-d*5.5)*.55*a,1.);`), s.position.x, sy + sh / 2, -.3);
-      const base = P ? 0 : -sd * .2, zc = zs + DS, b0 = t + .85; key(t + .42, zc + 1.5, P ? .35 : -sd * 1.5, 1.15, P ? .05 : -sd * .24, .04, P ? .05 : 0, .035);
+      const sd = n % 2 ? 1 : -1, x = P ? 0 : sd * Wv(DS) * .195, dir = P ? 1 : sd, piv = new THREE.Group(), make = hang[b.door] || hang.turn; piv.position.set(x, 0, zs); dark2.add(piv);
+      const fit = make.fit || 1, act = make(kit, { root: piv, tex: T["p" + b.i], w: sw * fit, h: sh * fit, y: sy, dir }); if (!P) piv.rotation.y = -sd * .2;
+      const led = add(piv, new THREE.BoxGeometry(sw, .035, .06), mat(`uniform float a;void main(){gl_FragColor=vec4(fog(vec3(1.,.46,.2)*a,w),1.);}`, { a: { value: 1 } }), 0, sy - .09, 0); led.scale.x = fit;
+      const halo = add(piv, new THREE.PlaneGeometry(sw * 2.2, sh * 2.6), glowMat(`vec2 p=(v-.5)*vec2(2.2,2.6);float d=length(max(abs(p)-vec2(.5),0.));gl_FragColor=vec4(vec3(1.,.27,.09)*exp(-d*5.5)*.55*a,1.);`), 0, sy + sh * fit / 2, -.3); halo.scale.setScalar(fit);
+      led.layers.enable(1); const zc = zs + DS, b0 = t + .85; key(t + .42, zc + 1.5, P ? .35 : -sd * 1.5, 1.15, P ? .05 : -sd * .24, .04, P ? .05 : 0, .035);
       key(b0, zc, P ? 0 : -sd * .1, hy, 0, 0, P ? .1 : 0, .035); key(b0 + .45, zc - .35, P ? 0 : -sd * .1, hy, 0, 0, P ? .1 : 0, .035); key(b0 + .9, zs + 1.2, P ? -.5 : -sd * 1.5, 1.6, P ? 0 : sd * .05, 0, 0, .035);
       beats.push({ id: "p" + b.i, a: b0 - .4, b: b0 + .6, right: x < 0 });
-      acts.push(p => { const near = p > tH - .8 && p < b0 + 1.4; piv.visible = near; const o = ss(b0 + .45, b0 + .92, p); piv.rotation.y = P ? -o * 1.75 : base * (1 - o) - sd * o * .75; const li = n ? ss(b0 - 1.38, b0 - .85, p) : 1; halo.material.uniforms.a.value = (1 - o) * li; s.material.uniforms.lit.value = li * 1.12; led.material.uniforms.a.value = li; });
+      acts.push((p, time) => {
+        piv.visible = p > tH - .8 && p < b0 + 1.4; if (!piv.visible) return 0; const li = n ? ss(b0 - 1.38, b0 - .85, p) : 1, hit = act.set(p - b0, time, li), o = act.gone(p - b0);
+        halo.material.uniforms.a.value = (1 - o) * li; led.material.uniforms.a.value = li * (1 - o); return hit;
+      });
       t = b0 + .9; zs -= step;
     });
     if (small.length) smoke(dark2, 20, 4, 0, 1.8, z - 12, .6);
+
+    fx[1] = t;
 
     /* 4b. ONE STORY. The projects that belong together hang on one glowing wire. */
     let zy = small.length ? zs + step - 3 : z; const chain = (story?.names || []).map(n => projects.findIndex(p => p.name === n)).filter(i => i >= 0);
@@ -367,6 +377,22 @@ export async function startFilm({ canvas, caps, track, onInk, onReady }) {
     for (let c = 1; c < 8; c++) V[c] = (2 * u3 - 3 * u2 + 1) * a[c] + (u3 - 2 * u2 + u) * h * M[i][c] + (3 * u2 - 2 * u3) * b[c] + (u3 - u2) * h * M[i + 1][c];
   }
 
+  /* ---------- the finish: light that is too bright glows over its edge (HDR bloom), and a film grade ----------
+     Only between the first room and the story, so his photos stay exactly as they are. */
+  const flat = new THREE.Scene(), eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); flat.add(sheet); sheet.frustumCulled = false;
+  const fsv = `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`, half = () => new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: false }), glowRT = [half(), half(), half(), half()];
+  const blur = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, d: { value: new THREE.Vector2() } }, vertexShader: fsv, fragmentShader: `uniform sampler2D t;uniform vec2 d;varying vec2 v;void main(){vec3 c=texture2D(t,v).rgb*.227;c+=(texture2D(t,v+d*1.385).rgb+texture2D(t,v-d*1.385).rgb)*.316;c+=(texture2D(t,v+d*3.231).rgb+texture2D(t,v-d*3.231).rgb)*.070;gl_FragColor=vec4(c,1.);}`, depthTest: false, depthWrite: false });
+  const lay = new THREE.ShaderMaterial({ uniforms: { a: { value: null }, b: { value: null }, k: { value: 1 } }, vertexShader: fsv, fragmentShader: `uniform sampler2D a,b;uniform float k;varying vec2 v;void main(){vec3 c=texture2D(a,v).rgb*.45+texture2D(b,v).rgb*.85;float m=max(c.r,max(c.g,c.b))+1e-4;vec2 q=(v-.5)*vec2(1.5,1.35);float g=(1.-.26*smoothstep(.28,1.15,dot(q,q)))*mix(.95,1.,smoothstep(0.,.9,v.y));gl_FragColor=vec4(c*(1.-exp(-m*1.1))/m*k,mix(1.,g,k));}`, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor }); // glow and grade in one go: light is added, corners get a little darker
+  const pass = (m, to) => { sheet.material = m; gl.setRenderTarget(to); gl.render(flat, eye); };
+  function finish(p) {
+    const k = ss(fx[0] + .1, fx[0] + .6, p) * (1 - ss(fx[1] - .1, fx[1] + .3, p)); if (k < .01) return; const q = P ? 6 : 4, a = Math.max(2, Math.round(W * dpr / q)), b = Math.max(2, Math.round(H * dpr / q));
+    if (glowRT[0].width !== a || glowRT[0].height !== b) { glowRT[0].setSize(a, b); glowRT[1].setSize(a, b); glowRT[2].setSize(a >> 1, b >> 1); glowRT[3].setSize(a >> 1, b >> 1); }
+    const bg = scene.background; scene.background = null; cam.layers.set(1); gl.setRenderTarget(glowRT[0]); gl.setClearColor(0, 1); gl.clear(); gl.render(scene, cam); cam.layers.set(0); scene.background = bg;
+    const go = (from, to, x, y) => { blur.uniforms.t.value = from.texture; blur.uniforms.d.value.set(x / to.width, y / to.height); pass(blur, to); };
+    go(glowRT[0], glowRT[1], 1, 0); go(glowRT[1], glowRT[0], 0, 1); go(glowRT[0], glowRT[2], 1, 0); go(glowRT[2], glowRT[3], 0, 1); go(glowRT[3], glowRT[2], 2.4, 0); go(glowRT[2], glowRT[3], 0, 2.4);
+    lay.uniforms.a.value = glowRT[0].texture; lay.uniforms.b.value = glowRT[3].texture; lay.uniforms.k.value = k; gl.autoClear = false; pass(lay, null); gl.autoClear = true;
+  }
+
   /* ---------- draw one frame ---------- */
   let bank = 0, lastX = 0, now = 0, last_ = -1, mx = 0, my = 0, tx = 0, ty = 0, speed = 0, inkNow = "", lastShake = 0;
   const bgc = new THREE.Color();
@@ -380,12 +406,12 @@ export async function startFilm({ canvas, caps, track, onInk, onReady }) {
     let shake = 0; for (const f of acts) shake += f(p, time) || 0;
     lastShake = shake; if (shake) { cam.position.x += Math.sin(time * 91) * shake; cam.position.y += Math.cos(time * 113) * shake; }
     cam.fov = (P ? 50 : 38) + clamp(Math.abs(speed) * 4, 0, 4) * ss(1.2, 2, p); cam.updateProjectionMatrix(); cam.projectionMatrix.elements[9] = -2 * V[6]; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld();
-    gl.render(scene, cam);
+    gl.render(scene, cam); finish(p);
     let ink = ""; for (const b of beats) {
       const el = caps[b.id]; if (!el) continue; const f = .2, k = Math.min(b.a < 0 ? 1 : ss(b.a, b.a + f, p), b.b > 1e8 ? 1 : 1 - ss(b.b - f * .7, b.b, p));
       if (k > .001 || el._k !== 0) { el.style.opacity = k; el.style.visibility = k > .02 ? "visible" : "hidden"; el.style.transform = `translate3d(0,${((p < (b.a + Math.min(b.b, b.a + 1)) / 2 ? 1 : -1) * (1 - k) * 34).toFixed(1)}px,0)`; el.inert = k < .5; el._k = k > .001 ? k : 0; }
       if (b.right !== undefined) el.classList.toggle("right", !!b.right);
-      if (b.ink && p > b.a - .15 && p < b.b + .35) ink = b.ink;
+      if (b.ink && p > b.a - .15 && p < b.b + .35) ink = b.now || b.ink;
     }
     if (ink !== inkNow) { inkNow = ink; onInk(ink); }
   }
